@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Classic Pinoy Snacks</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .snack { border: 1px solid #ccc; border-radius: 8px; padding: 15px; margin-bottom: 20px; width: 300px; }
+    img { width: 100%; border-radius: 5px; }
+    button { margin-top: 10px; padding: 8px 12px; cursor: pointer; }
+    .response { margin-top: 10px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Classic Pinoy Snacks Order Form</h1>
+
+  <!-- Snack 1 -->
+  <div class="snack">
+    <h3>Pompoms - ₱15</h3>
+    <img src="https://img.lazcdn.com/g/ff/kf/S3145b7732b3140ae950b46b404d3e61aB.jpg_720x720q80.jpg" alt="Pompoms">
+    <form class="order-form" data-snack="Pompoms" data-price="15">
+      <label>Cash: <input type="number" name="cash" required></label><br>
+      <label>Quantity: <input type="number" name="quantity" required></label><br>
+      <button type="submit">Buy</button>
+    </form>
+    <div class="response"></div>
+  </div>
+
+  <!-- Snack 2 -->
+  <div class="snack">
+    <h3>Chickadees - ₱20</h3>
+    <img src="https://cdn.productimages.coles.com.au/productimages/4/4384582.jpg" alt="Chickadees">
+    <form class="order-form" data-snack="Chickadees" data-price="20">
+      <label>Cash: <input type="number" name="cash" required></label><br>
+      <label>Quantity: <input type="number" name="quantity" required></label><br>
+      <button type="submit">Buy</button>
+    </form>
+    <div class="response"></div>
+  </div>
+
+  <!-- Snack 3 -->
+  <div class="snack">
+    <h3>Planters Cheez Balls - ₱25</h3>
+    <img src="https://images.yummy.ph/yummy/uploads/2020/02/planters-cheez-balls-new-flavors-2.jpg" alt="Cheez Balls">
+    <form class="order-form" data-snack="Cheez Balls" data-price="25">
+      <label>Cash: <input type="number" name="cash" required></label><br>
+      <label>Quantity: <input type="number" name="quantity" required></label><br>
+      <button type="submit">Buy</button>
+    </form>
+    <div class="response"></div>
+  </div>
+
+ <script>
+  document.querySelectorAll(".order-form").forEach(form => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cash = form.querySelector("[name=cash]").value;
+      const quantity = form.querySelector("[name=quantity]").value;
+      const snack = form.dataset.snack;
+      const price = form.dataset.price;
+
+      const res = await fetch("api.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ snack, price, cash, quantity })
+      });
+
+      const data = await res.json();
+      const responseDiv = form.nextElementSibling;
+
+      if (data.success) {
+        responseDiv.innerHTML = `✅ Transaction successful!<br>Snack: ${data.snack}<br>Change: ₱${data.change}`;
+        responseDiv.style.color = "green";
+      } else {
+        if (data.needed) {
+          responseDiv.innerHTML = `❌ ${data.message} You need ₱${data.needed} more.`;
+        } else {
+          responseDiv.innerHTML = `❌ ${data.message}`;
+        }
+        responseDiv.style.color = "red";
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
